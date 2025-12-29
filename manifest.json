@@ -1,0 +1,19 @@
+{
+  "name": "PiP convert",
+  "description": "Open any window as PiP with synchronous controls",
+  "version": "0.1",
+  "manifest_version": 3,
+  "permissions": ["contextMenus", "activeTab", "scripting"],
+  "background": {
+    "service_worker": "pip.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["page-controller.js"]
+    }
+  ],
+  "icons": {
+    "256": "tea.png"
+  }
+}
