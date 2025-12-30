@@ -3,9 +3,9 @@
   "description": "Open any window as PiP with synchronous controls",
   "version": "0.1",
   "manifest_version": 3,
-  "permissions": ["contextMenus", "activeTab", "scripting"],
+  "permissions": ["contextMenus", "activeTab", "scripting", "tabs"],
   "background": {
-    "service_worker": "pip.js"
+    "service_worker": "manager.js"
   },
   "content_scripts": [
     {
