@@ -5,6 +5,7 @@ console.log("page controller initated");
  * @type {HTMLMediaElement[]} 
  */
 let videos = document.getElementsByTagName("video");
+let isPip = false;
 
 /**
  * 
@@ -18,6 +19,7 @@ function videoPlayingDetected(e) {
   chrome.runtime.sendMessage({
     msg: "this page is playing a video",
     videoSrc: e.target.src,
+    isPip,
   });
 }
 
@@ -40,5 +42,8 @@ if (window.MutationObserver) {
  */
 chrome.runtime.onMessage.addListener((msg, _sender, respond) => {
   console.log("Request from worker", msg);
+  if (msg.isPip) {
+    isPip = true;
+  }
   respond({ msg: "pong" });
 });
