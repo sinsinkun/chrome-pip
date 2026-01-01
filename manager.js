@@ -6,19 +6,29 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
-async function messageTab(tabId) {
-  if (!tabId) {
+// global variables
+let pipTabId = 0;
+
+chrome.runtime.onMessage.addListener((msg, sender, respond) => {
+  console.log("received message", msg, sender);
+});
+
+chrome.tabs.onUpdated.addListener(async () => {
+  if (pipTabId === 0) {
     return;
   }
-  chrome.tabs.onUpdated.addListener(async () => {
-    const tab = await chrome.tabs.get(tabId);
-    if (!tab || tab.status !== "complete") {
-      return;
-    }
-    const res = await chrome.tabs.sendMessage(tab.id, { msg: "ping" });
-    console.log("response:", res);
+  const tab = await chrome.tabs.get(pipTabId).catch(e => {
+    console.log("Failed to fetch tab from pipTabId", e);
   });
-}
+  if (!tab || tab.status !== "complete") {
+    return;
+  }
+  const res = await chrome.tabs.sendMessage(pipTabId, {
+    isPip: true,
+    msg: "this is the pip tab"
+  });
+  console.log("response:", res);
+});
 
 async function onClick(info, tab) {
   let pipWindow;
@@ -39,7 +49,7 @@ async function onClick(info, tab) {
   }
 
   if (pipWindow?.tabs?.[0]) {
-    messageTab(pipWindow.tabs[0].id);
+    pipTabId = pipWindow.tabs[0].id;
   }
 }
 chrome.contextMenus.onClicked.addListener(onClick);
