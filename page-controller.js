@@ -5,47 +5,33 @@ console.log("page controller initated");
  * @type {HTMLMediaElement[]} 
  */
 let videos = document.getElementsByTagName("video");
-console.log("page loaded in with videos", videos);
 
 /**
  * 
- * @param {HTMLMediaElement} video
- * @returns {string | undefined} videoSrc
+ * @param {Object} e
+ * @param {string} e.type should be "play"
+ * @param {Object} e.target
+ * @param {string} e.target.src
  */
-function findVideoSrc(video) {
-  const regex = new RegExp(/^http(s)?:\/\//i);
-  if (video.src && regex.test(video.src)) {
-    console.log("Found video with linkable src", video.src);
-    return video.src;
-  }
-  console.log("video children?", video.children);
-  if (video.children.length > 0) {
-    for (let i=0; i<video.children.length; i++) {
-      const child = video.children[i];
-      if (child.tagName === "source") {
-        console.log("Found video with source", child);
-        return child.src;
-      }
-    }
-  }
-  console.log("No src found");
+function videoPlayingDetected(e) {
+  console.log("detected video playing", e);
+  chrome.runtime.sendMessage({
+    msg: "this page is playing a video",
+    videoSrc: e.target.src,
+  });
 }
 
 if (window.MutationObserver) {
   const observer = new window.MutationObserver(() => {
     videos = document.getElementsByTagName("video");
-    console.log("videos found on page:", videos);
     for (let i=0; i<videos.length; i++) {
       const video = videos[i];
-      const src = findVideoSrc(video);
-      console.log("video src", src);
-      chrome.runtime.sendMessage({
-        msg: "this page has a video",
-        videoSrc: src || "(unknown)"
-      });
+      // remove previously attached event listeners
+      video.removeEventListener("play", videoPlayingDetected);
+      video.addEventListener("play", videoPlayingDetected);
     }
   });
-  observer.observe(document, { childList: true, subtree: true });
+  observer.observe(document.body, { childList: true, subtree: true });
 }
 
 /**
