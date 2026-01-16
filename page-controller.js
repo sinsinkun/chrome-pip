@@ -18,6 +18,16 @@ function videoPlayingDetected(e) {
   console.log("detected video playing", e);
   chrome.runtime.sendMessage({
     msg: "this page is playing a video",
+    action: "play",
+    videoSrc: e.target.src,
+    isPip,
+  });
+}
+
+function videoPauseDetected(e) {
+  chrome.runtime.sendMessage({
+    msg: "this page paused a video",
+    action: "pause",
     videoSrc: e.target.src,
     isPip,
   });
@@ -30,7 +40,9 @@ if (window.MutationObserver) {
       const video = videos[i];
       // remove previously attached event listeners
       video.removeEventListener("play", videoPlayingDetected);
+      video.removeEventListener("pause", videoPauseDetected);
       video.addEventListener("play", videoPlayingDetected);
+      video.addEventListener("pause", videoPauseDetected);
     }
   });
   observer.observe(document.body, { childList: true, subtree: true });
@@ -45,5 +57,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, respond) => {
   if (msg.isPip) {
     isPip = true;
   }
-  respond({ msg: "pong" });
+  if (msg.action && videos.length > 0) {
+    if (msg.action === "play") {
+      videos[0].play();
+    }
+    if (msg.action === "pause") {
+      videos[0].pause();
+    }
+  }
+  respond({ msg: "received" });
 });

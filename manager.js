@@ -11,6 +11,14 @@ let pipTabId = 0;
 
 chrome.runtime.onMessage.addListener((msg, sender, respond) => {
   console.log("received message", msg, sender);
+  // pass signals from main tab(s) to pip tab
+  if (pipTabId) {
+    chrome.tabs.sendMessage(pipTabId, {
+      msg: "pass action onto PiP",
+      action: msg.action,
+      msOffset: 0,
+    });
+  }
 });
 
 chrome.tabs.onUpdated.addListener(async () => {
